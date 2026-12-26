@@ -43,5 +43,8 @@ buildGoModule {
     [[ "$($out/bin/agent-secrets 2>&1 || true)" == usage:* ]]
   '';
 
-  meta.mainProgram = "agent-secrets";
+  meta = {
+    license = lib.licenses.mit;
+    mainProgram = "agent-secrets";
+  };
 }
