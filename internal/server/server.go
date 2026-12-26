@@ -1,4 +1,4 @@
-// Package server answers SSH agent and secret requests from allowed callers.
+// Package server answers SSH agent requests from allowed callers.
 package server
 
 import (

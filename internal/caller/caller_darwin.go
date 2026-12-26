@@ -1,4 +1,3 @@
-// Package caller decides if the process on the other end of a socket can use it.
 package caller
 
 import (
@@ -11,8 +10,6 @@ import (
 )
 
 const launchdPID = 1
-
-var ErrNotAllowed = errors.New("the calling app is not allowed")
 
 // Rules lists the allowed apps.
 type Rules []App

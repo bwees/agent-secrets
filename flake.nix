@@ -1,17 +1,21 @@
 {
-  description = "SSH keys and 1Password secrets for coding agents, limited to the apps you allow";
+  description = "1Password SSH keys for coding agents, limited to the apps and services you allow";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
   outputs =
     { self, nixpkgs }:
     let
-      system = "aarch64-darwin";
-      package = nixpkgs.legacyPackages.${system}.callPackage ./nix/package.nix { };
+      inherit (nixpkgs) lib;
+      packages = lib.genAttrs [ "aarch64-darwin" "aarch64-linux" "x86_64-linux" ] (system: {
+        default = nixpkgs.legacyPackages.${system}.callPackage ./nix/package.nix { };
+      });
+      module = path: lib.modules.importApply path { inherit self; };
     in
     {
-      packages.${system}.default = package;
-      checks.${system}.default = package;
-      darwinModules.default = nixpkgs.lib.modules.importApply ./nix/darwin.nix { inherit self; };
+      inherit packages;
+      checks = packages;
+      darwinModules.default = module ./nix/darwin.nix;
+      nixosModules.default = module ./nix/nixos.nix;
     };
 }

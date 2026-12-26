@@ -11,8 +11,6 @@ import (
 
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/agent"
-
-	"github.com/bwees/agent-secrets/internal/secrets"
 )
 
 type fakeStore map[string]string
@@ -31,29 +29,6 @@ func start(handle Handler, allowed bool) net.Conn {
 		handle(server, slog.New(slog.DiscardHandler), allowed)
 	}()
 	return client
-}
-
-func TestReadHandler(t *testing.T) {
-	handler := ReadHandler(
-		fakeStore{"op://Agents/a/b": "secret", "op://Other/a/b": "hidden"},
-		secrets.Policy{Vaults: []string{"Agents"}},
-	)
-	for _, test := range []struct {
-		name, reference, want, wantErr string
-		allowed                        bool
-	}{
-		{"permitted", "op://Agents/a/b", "secret", "", true},
-		{"missing", "op://Agents/x/y", "", "agent-secrets: not found", true},
-		{"other vault", "op://Other/a/b", "", ErrDenied.Error(), true},
-		{"other app", "op://Agents/a/b", "", ErrDenied.Error(), false},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			got, err := Read(start(handler, test.allowed), test.reference)
-			if got != test.want || (err == nil) != (test.wantErr == "") || (err != nil && err.Error() != test.wantErr) {
-				t.Errorf("got %q, %v; want %q, %q", got, err, test.want, test.wantErr)
-			}
-		})
-	}
 }
 
 func loadedKeys(t *testing.T) *Keys {

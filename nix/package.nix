@@ -17,13 +17,14 @@ buildGoModule {
       ../go.sum
     ];
   };
-  vendorHash = "sha256-/NqnsG/JeY+swSOcSRvXZui8jrGaeDcmH+2gkRY7eyA=";
+  vendorHash = "sha256-fF163tLWDRPejnX4ASaXX/4xw6Ox6KsDzUY94XGsOAQ=";
 
   ldflags = [
     "-s"
     "-w"
   ];
-  dontStrip = true; # rcodesign cannot sign the layout that strip makes
+  # rcodesign cannot sign the layout that strip makes.
+  dontStrip = stdenv.hostPlatform.isDarwin;
 
   # The hardened runtime stops other processes of the same user from reading the memory.
   # It also refuses libraries without an Apple signature, such as libresolv from Nix.
